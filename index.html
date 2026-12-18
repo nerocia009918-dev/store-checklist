@@ -191,8 +191,10 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   font-size: 15px;
   line-height: 1;
 }
-.filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.filters { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.filters > div { min-width: 0; }
 .filters label { margin-top: 0; }
+input[type="date"], select { width: 100%; max-width: 100%; min-width: 0; -webkit-appearance: none; }
 .empty { text-align: center; color: var(--muted); padding: 22px 10px; font-size: 15px; }
 .section-title {
   font-size: 15px;
@@ -267,6 +269,7 @@ footer.app-footer { text-align: center; color: var(--muted); font-size: 12px; pa
   .modal-backdrop { align-items: center; padding: 20px; }
   .modal { border-radius: 20px; }
   .thumb-grid { grid-template-columns: repeat(4, 1fr); }
+  .filters { grid-template-columns: 1fr 1fr; }
 }
 </style>
 </head>
