@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Store Checklist &amp; Photo Report</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+:root {
+  --red: #B91C1C;
+  --red-dark: #991B1B;
+  --amber: #F59E0B;
+  --bg: #FFFBEB;
+  --card: #FFFFFF;
+  --text: #1F2937;
+  --muted: #6B7280;
+  --border: #FDE68A;
+  --border-soft: #E5E7EB;
+  --green: #15803D;
+  --green-bg: #DCFCE7;
+  --blue: #1D4ED8;
+  --radius: 16px;
+}
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Be Vietnam Pro", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.5;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+header.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: linear-gradient(135deg, #991B1B, #B91C1C 55%, #DC2626);
+  color: #fff;
+  padding: 14px 16px 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.18);
+}
+header.app-header h1 { margin: 0; font-size: 19px; line-height: 1.25; }
+header.app-header p { margin: 3px 0 0; font-size: 13px; color: #FDE68A; }
+.user-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  background: rgba(255,255,255,.14);
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+.user-bar strong { color: #FEF3C7; }
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #FEF3C7;
+  color: #92400E;
+}
+.badge.manager { background: #FDE68A; color: #7C2D12; }
+.badge.photo { background: #FEE2E2; color: #991B1B; }
+.badge.done { background: var(--green-bg); color: var(--green); }
+.badge.pending { background: #FEF3C7; color: #92400E; }
+.badge.hidden-cat { background: #E5E7EB; color: #374151; }
+main { max-width: 760px; margin: 0 auto; padding: 14px 14px 40px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 1px 6px rgba(0,0,0,.06);
+}
+.card h2 { margin: 0 0 6px; font-size: 18px; color: var(--red-dark); }
+.card h3 { margin: 0 0 6px; font-size: 16px; }
+.muted { color: var(--muted); font-size: 14px; }
+.small { font-size: 13px; color: var(--muted); }
+label { display: block; font-weight: 700; font-size: 14px; margin: 12px 0 6px; }
+label:first-child { margin-top: 0; }
+input[type="text"], input[type="password"], input[type="date"], input[type="email"], select, textarea {
+  width: 100%;
+  padding: 13px 14px;
+  font-size: 16px;
+  border: 1.5px solid #D1D5DB;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--text);
+  outline: none;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(185,28,28,.12); }
+textarea { min-height: 84px; resize: vertical; }
+.check-line { display: flex; align-items: center; gap: 10px; padding: 10px 0; font-weight: 700; }
+.check-line input { width: 24px; height: 24px; accent-color: var(--red); }
+button {
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  border: none;
+  border-radius: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  min-height: 52px;
+}
+button:disabled { opacity: .55; cursor: not-allowed; }
+.btn-primary { background: var(--red); color: #fff; width: 100%; }
+.btn-primary:active { background: var(--red-dark); }
+.btn-amber { background: var(--amber); color: #451A03; width: 100%; }
+.btn-ghost { background: #F3F4F6; color: var(--text); }
+.btn-danger { background: #FEE2E2; color: #991B1B; }
+.btn-outline { background: #fff; color: var(--red); border: 1.5px solid var(--red); }
+.btn-small { padding: 10px 12px; min-height: 44px; font-size: 14px; }
+.btn-row { display: flex; gap: 10px; margin-top: 12px; }
+.btn-row > * { flex: 1; }
+.tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 10px;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab-btn {
+  flex: 0 0 auto;
+  padding: 11px 14px;
+  min-height: 46px;
+  font-size: 15px;
+  background: #fff;
+  color: var(--text);
+  border: 1.5px solid var(--border-soft);
+}
+.tab-btn.active { background: var(--red); color: #fff; border-color: var(--red); }
+.view { display: none; }
+.view.active { display: block; }
+.job-card {
+  background: #fff;
+  border: 1.5px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.job-card.done-today { border-color: #86EFAC; background: #F0FDF4; }
+.job-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.job-head h3 { margin: 0; font-size: 16px; }
+.job-code { font-size: 12px; color: var(--muted); font-weight: 700; }
+.job-desc { font-size: 14px; color: #374151; margin: 6px 0 10px; }
+.report-card {
+  background: #fff;
+  border: 1.5px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.report-meta { font-size: 14px; color: #374151; }
+.report-meta strong { color: var(--red-dark); }
+.thumb-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+.thumb-grid img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--border-soft);
+  background: #F3F4F6;
+}
+.thumb-grid.large { grid-template-columns: repeat(3, 1fr); }
+.preview-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+.preview-item { position: relative; }
+.preview-item img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--border-soft);
+}
+.preview-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 26px;
+  height: 26px;
+  min-height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  background: #991B1B;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1;
+}
+.filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.filters label { margin-top: 0; }
+.empty { text-align: center; color: var(--muted); padding: 22px 10px; font-size: 15px; }
+.section-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--red-dark);
+  margin: 18px 2px 10px;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+}
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.55);
+  z-index: 50;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  background: #fff;
+  width: 100%;
+  max-width: 760px;
+  max-height: 92vh;
+  overflow-y: auto;
+  border-radius: 20px 20px 0 0;
+  padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
+}
+.modal h2 { margin: 0 0 4px; font-size: 19px; color: var(--red-dark); }
+.modal-close-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.toast {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 22px;
+  z-index: 100;
+  background: #111827;
+  color: #fff;
+  padding: 14px 16px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0,0,0,.3);
+  display: none;
+}
+.toast.show { display: block; }
+.toast.error { background: #991B1B; }
+.toast.success { background: #15803D; }
+.loading {
+  position: fixed;
+  inset: 0;
+  background: rgba(255,251,235,.75);
+  z-index: 90;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--red-dark);
+}
+.loading.show { display: flex; }
+.log-item { border-bottom: 1px solid var(--border-soft); padding: 12px 0; font-size: 14px; }
+.log-item:last-child { border-bottom: none; }
+.log-item .log-time { font-weight: 800; color: var(--red-dark); }
+.log-old { color: #6B7280; }
+.log-new { color: #15803D; font-weight: 600; }
+footer.app-footer { text-align: center; color: var(--muted); font-size: 12px; padding: 10px 14px 26px; word-break: break-all; }
+.login-wrap { max-width: 480px; margin: 26px auto 0; }
+.login-logo { font-size: 44px; text-align: center; }
+.hidden { display: none !important; }
+@media (min-width: 640px) {
+  .modal-backdrop { align-items: center; padding: 20px; }
+  .modal { border-radius: 20px; }
+  .thumb-grid { grid-template-columns: repeat(4, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <h1>🏪 Store Checklist &amp; Photo Report</h1>
+  <p>Báo cáo công việc cửa hàng • Chụp ảnh • Đồng bộ Google Sheets</p>
+  <div class="user-bar hidden" id="userBar">
+    <div>
+      <div><strong id="userName">—</strong> <span class="badge" id="userRoleBadge">—</span></div>
+      <div class="small" style="color:#FDE68A;" id="userCode">—</div>
+    </div>
+    <button class="btn-ghost btn-small" id="logoutBtn" type="button" style="flex:0 0 auto;">Đăng xuất</button>
+  </div>
+</header>
+
+<main>
+  <!-- ============ MAN HINH DANG NHAP ============ -->
+  <section id="loginView" class="login-wrap">
+    <div class="card">
+      <div class="login-logo">🔐</div>
+      <h2 style="text-align:center;">Đăng nhập</h2>
+      <p class="muted" style="text-align:center;margin-top:0;">Nhập Mã nhân viên và Mật khẩu.<br>Chỉ tài khoản <strong>Dang_Lam</strong> mới đăng nhập được.</p>
+      <form id="loginForm">
+        <label for="loginMaNV">Mã nhân viên</label>
+        <input type="text" id="loginMaNV" placeholder="Ví dụ: duy.lq.2" autocomplete="username" required>
+        <label for="loginPassword">Mật khẩu</label>
+        <input type="password" id="loginPassword" placeholder="Nhập mật khẩu" autocomplete="current-password" required>
+        <div style="height:14px;"></div>
+        <button class="btn-primary" type="submit" id="loginBtn">Đăng nhập</button>
+      </form>
+      <p class="small" style="text-align:center;margin-bottom:0;">Phiên đăng nhập được lưu trên điện thoại này.</p>
+    </div>
+  </section>
+
+  <!-- ============ MAN HINH CHINH ============ -->
+  <section id="appView" class="hidden">
+    <nav class="tabs" id="mainTabs">
+      <button class="tab-btn active" type="button" data-view="bao-cao">📋 Báo cáo</button>
+      <button class="tab-btn" type="button" data-view="lich-su">🕘 Lịch sử</button>
+      <button class="tab-btn hidden manager-only" type="button" data-view="danh-muc">🗂️ Danh mục</button>
+      <button class="tab-btn hidden manager-only" type="button" data-view="nhan-vien">👥 Nhân viên</button>
+      <button class="tab-btn hidden manager-only" type="button" data-view="thay-doi">🔔 Thay đổi</button>
+    </nav>
+
+    <!-- TAB BAO CAO -->
+    <div class="view active" id="view-bao-cao">
+      <div class="card">
+        <h2>📋 Làm báo cáo hôm nay</h2>
+        <p class="muted" style="margin:0;">Ngày báo cáo: <strong id="todayLabel">—</strong> • Chạm vào 1 công việc để nộp báo cáo. Ảnh được nén ngay trên điện thoại trước khi gửi.</p>
+        <div class="btn-row">
+          <button class="btn-outline btn-small" type="button" id="reloadTasksBtn">↻ Tải lại danh sách</button>
+        </div>
+      </div>
+      <div class="section-title">☀️ Việc hằng ngày</div>
+      <div id="dailyList"></div>
+      <div class="section-title">⚡ Việc đột xuất — chọn thêm</div>
+      <div id="adhocList"></div>
+    </div>
+
+    <!-- TAB LICH SU -->
+    <div class="view" id="view-lich-su">
+      <div class="card">
+        <h2>🕘 Lịch sử báo cáo cửa hàng</h2>
+        <p class="muted" style="margin-top:0;">Tất cả nhân viên đều xem được báo cáo của cả cửa hàng.</p>
+        <div class="filters">
+          <div>
+            <label for="filterDate">Ngày</label>
+            <input type="date" id="filterDate">
+          </div>
+          <div>
+            <label for="filterEmployee">Nhân viên</label>
+            <select id="filterEmployee"><option value="">Tất cả nhân viên</option></select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" type="button" id="filterBtn">Xem báo cáo</button>
+        </div>
+      </div>
+      <div id="reportList"></div>
+    </div>
+
+    <!-- TAB DANH MUC (QUAN LY) -->
+    <div class="view" id="view-danh-muc">
+      <div class="card">
+        <h2>🗂️ Quản lý danh mục công việc</h2>
+        <p class="muted" style="margin-top:0;">Chỉ Quan_Ly thấy tab này. Thêm mới nhập tay Ma_Viec, chống trùng mã.</p>
+        <button class="btn-amber" type="button" id="addCategoryBtn">＋ Thêm công việc mới</button>
+      </div>
+      <div id="categoryList"></div>
+    </div>
+
+    <!-- TAB NHAN VIEN (QUAN LY) -->
+    <div class="view" id="view-nhan-vien">
+      <div class="card">
+        <h2>👥 Quản lý tài khoản nhân viên</h2>
+        <p class="muted" style="margin-top:0;">Chỉ Quan_Ly thấy tab này. Sửa Ten_NV, Vai_Tro, Trang_Thai, đổi mật khẩu, xóa nhân viên.</p>
+        <button class="btn-amber" type="button" id="addEmployeeBtn">＋ Thêm nhân viên mới</button>
+      </div>
+      <div id="employeeList"></div>
+    </div>
+
+    <!-- TAB LICH SU THAY DOI (QUAN LY) -->
+    <div class="view" id="view-thay-doi">
+      <div class="card">
+        <h2>🔔 Thông báo &amp; lịch sử thay đổi</h2>
+        <p class="muted" style="margin-top:0;">Ghi đè báo cáo, Quan_Ly sửa/xóa báo cáo, thay đổi danh mục và nhân sự đều ghi lại ở đây.</p>
+        <button class="btn-outline btn-small" type="button" id="reloadHistoryBtn">↻ Tải lại lịch sử</button>
+      </div>
+      <div class="card" id="historyList"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="app-footer">
+  <div>Store Checklist &amp; Photo Report • Google Sheets: Data_Checklist_Cua_Hang</div>
+  <div id="scriptUrlLabel">SCRIPT_URL chưa cấu hình — mở file app.js, điền URL Web App ở dòng đầu tiên.</div>
+</footer>
+
+<!-- ============ MODAL NOP BAO CAO ============ -->
+<div class="modal-backdrop" id="reportModal">
+  <div class="modal">
+    <div class="modal-close-row">
+      <h2 id="reportModalTitle">Nộp báo cáo</h2>
+      <button class="btn-ghost btn-small" type="button" data-close="reportModal">✕ Đóng</button>
+    </div>
+    <p class="muted" id="reportModalDesc" style="margin-top:0;">—</p>
+    <div id="reportAlready" class="card hidden" style="background:#F0FDF4;border-color:#86EFAC;margin-bottom:12px;"></div>
+    <form id="reportForm">
+      <input type="hidden" id="reportMaViec">
+      <label class="check-line"><input type="checkbox" id="reportDaLam" checked> Đã làm xong công việc này (Da_Lam = TRUE)</label>
+      <label for="reportGhiChu">Ghi chú cho công việc này</label>
+      <textarea id="reportGhiChu" placeholder="Ví dụ: Đã lau kệ, chụp ảnh trước/sau..."></textarea>
+      <label>Ảnh báo cáo <span id="photoRequiredNote"></span></label>
+      <p class="small" style="margin:0 0 8px;">Tối đa 8 ảnh. Ảnh tự nén về tối đa 1280px, chất lượng 0.75 trước khi gửi.</p>
+      <div class="btn-row" style="margin-top:0;">
+        <button class="btn-outline" type="button" id="takePhotoBtn">📷 Chụp ảnh</button>
+        <button class="btn-outline" type="button" id="pickPhotoBtn">🖼️ Chọn ảnh</button>
+      </div>
+      <input type="file" id="photoInputCamera" accept="image/*" capture="environment" multiple hidden>
+      <input type="file" id="photoInputPick" accept="image/*" multiple hidden>
+      <div class="preview-grid" id="photoPreview"></div>
+      <div class="btn-row">
+        <button class="btn-primary" type="submit" id="submitReportBtn">✅ Nộp báo cáo</button>
+      </div>
+      <p class="small" id="overwriteNote" style="text-align:center;">Nếu đã nộp việc này hôm nay, lần nộp này sẽ ghi đè báo cáo cũ.</p>
+    </form>
+  </div>
+</div>
+
+<!-- ============ MODAL SUA BAO CAO (QUAN LY) ============ -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <div class="modal-close-row">
+      <h2>Sửa báo cáo (Quan_Ly)</h2>
+      <button class="btn-ghost btn-small" type="button" data-close="editModal">✕ Đóng</button>
+    </div>
+    <p class="muted" id="editModalDesc" style="margin-top:0;">—</p>
+    <form id="editForm">
+      <input type="hidden" id="editIdBaoCao">
+      <label class="check-line"><input type="checkbox" id="editDaLam" checked> Đã làm xong (Da_Lam = TRUE)</label>
+      <label for="editGhiChu">Ghi chú</label>
+      <textarea id="editGhiChu"></textarea>
+      <label class="check-line"><input type="checkbox" id="editReplaceImages"> Thay toàn bộ ảnh cũ bằng ảnh mới bên dưới</label>
+      <p class="small" style="margin:0;">Nếu không tick, ảnh mới sẽ được thêm vào sau ảnh cũ (tối đa 8 ảnh). Nếu tick, ảnh cũ sẽ bị chuyển vào Thùng rác trên Drive.</p>
+      <div class="btn-row">
+        <button class="btn-outline" type="button" id="editPickPhotoBtn">🖼️ Thêm ảnh</button>
+      </div>
+      <input type="file" id="editPhotoInput" accept="image/*" multiple hidden>
+      <div class="preview-grid" id="editPhotoPreview"></div>
+      <div class="btn-row">
+        <button class="btn-primary" type="submit">💾 Lưu thay đổi</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ MODAL DANH MUC ============ -->
+<div class="modal-backdrop" id="categoryModal">
+  <div class="modal">
+    <div class="modal-close-row">
+      <h2 id="categoryModalTitle">Thêm công việc</h2>
+      <button class="btn-ghost btn-small" type="button" data-close="categoryModal">✕ Đóng</button>
+    </div>
+    <form id="categoryForm">
+      <input type="hidden" id="categoryIsNew" value="true">
+      <label for="catMaViec">Ma_Viec (nhập tay, không trùng)</label>
+      <input type="text" id="catMaViec" placeholder="Ví dụ: cv01" required>
+      <label for="catTen">Ten_Cong_Viec</label>
+      <input type="text" id="catTen" placeholder="Ví dụ: Lau kệ trưng bày" required>
+      <label for="catLoai">Loai_Viec</label>
+      <select id="catLoai">
+        <option value="Hằng ngày">Hằng ngày</option>
+        <option value="Đột xuất">Đột xuất</option>
+      </select>
+      <label for="catMoTa">Mo_Ta</label>
+      <textarea id="catMoTa" placeholder="Mô tả ngắn công việc cần làm"></textarea>
+      <label class="check-line"><input type="checkbox" id="catCanChupAnh"> Bắt buộc chụp ảnh (Can_Chup_Anh = TRUE)</label>
+      <label for="catHienThi">Hien_Thi</label>
+      <select id="catHienThi">
+        <option value="Co">Co — hiển thị</option>
+        <option value="Khong">Khong — ẩn</option>
+      </select>
+      <div class="btn-row">
+        <button class="btn-primary" type="submit">💾 Lưu danh mục</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ MODAL NHAN VIEN ============ -->
+<div class="modal-backdrop" id="employeeModal">
+  <div class="modal">
+    <div class="modal-close-row">
+      <h2 id="employeeModalTitle">Thêm nhân viên</h2>
+      <button class="btn-ghost btn-small" type="button" data-close="employeeModal">✕ Đóng</button>
+    </div>
+    <form id="employeeForm">
+      <input type="hidden" id="empIsNew" value="true">
+      <label for="empMaNV">Ma_NV (nhập tay, không trùng)</label>
+      <input type="text" id="empMaNV" placeholder="Ví dụ: duy.lq.2" required>
+      <label for="empTenNV">Ten_NV</label>
+      <input type="text" id="empTenNV" placeholder="Ví dụ: Lê Quốc Duy" required>
+      <label for="empEmail">Email</label>
+      <input type="email" id="empEmail" placeholder="Ví dụ: duy@example.com">
+      <label for="empVaiTro">Vai_Tro</label>
+      <select id="empVaiTro">
+        <option value="Nhan_Vien">Nhan_Vien</option>
+        <option value="Quan_Ly">Quan_Ly</option>
+      </select>
+      <label for="empTrangThai">Trang_Thai</label>
+      <select id="empTrangThai">
+        <option value="Dang_Lam">Dang_Lam</option>
+        <option value="Da_Nghi">Da_Nghi</option>
+      </select>
+      <label for="empPassword">Password <span class="small" id="empPasswordHint">(bắt buộc với nhân viên mới)</span></label>
+      <input type="password" id="empPassword" placeholder="Nhập mật khẩu mới" autocomplete="new-password">
+      <p class="small">Khi sửa nhân viên: để trống ô này nếu không đổi mật khẩu.</p>
+      <div class="btn-row">
+        <button class="btn-primary" type="submit">💾 Lưu nhân viên</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="loading" id="loading">⏳ Đang xử lý...</div>
+
+<script src="app.js"></script>
+</body>
+</html>
