@@ -1,4 +1,4 @@
-const SCRIPT_URL = ""; // <-- DIEN URL WEB APP APPS SCRIPT (/exec) VAO DAY, CHI 1 CHO DUY NHAT NAY. Vi du: "https://script.google.com/macros/s/AKfyc.../exec"
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyJheBItUuYNfbGpRAUG_EpLzqIGD82MBBmya14EOfcGi-EK6ZbrSdDhKygaq3ksKJ6bQ/exec";
 
 // Store Checklist & Photo Report — Frontend (index.html + app.js)
 // Backend: Google Apps Script (Code.gs) + Google Sheets Data_Checklist_Cua_Hang.
